@@ -143,3 +143,11 @@ UNION ALL SELECT 'vw_orders', COUNT(*) FROM vw_orders
 UNION ALL SELECT 'vw_order_items', COUNT(*) FROM vw_order_items
 UNION ALL SELECT 'vw_reviews', COUNT(*) FROM vw_reviews
 UNION ALL SELECT 'vw_payments', COUNT(*) FROM vw_payments;
+
+-- Revenue excluding canceled and unavailable orders (to check the Power BI measure)
+SELECT SUM(i.price) AS revenue
+FROM vw_order_items i
+JOIN vw_orders o ON i.order_id = o.order_id
+WHERE o.order_status NOT IN ('canceled', 'unavailable');
+
+-- Result: R$13494400.74 -- matches the Total Revenue measure in Power BI
