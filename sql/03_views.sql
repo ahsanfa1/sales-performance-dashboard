@@ -151,3 +151,22 @@ JOIN vw_orders o ON i.order_id = o.order_id
 WHERE o.order_status NOT IN ('canceled', 'unavailable');
 
 -- Result: R$13494400.74 -- matches the Total Revenue measure in Power BI
+
+-- Total orders excluding canceled and unavailable (to check the Power BI measure)
+SELECT COUNT(*) AS total_orders
+FROM vw_orders
+WHERE order_status NOT IN ('canceled', 'unavailable');
+
+-- Result: 98207 -- matches the Total Orders measure in Power BI
+
+-- Average review score (to check the Power BI measure)
+SELECT ROUND(AVG(review_score), 2) FROM vw_reviews;
+
+-- Result: 4.09 -- matches the Average Review Score measure in Power BI
+
+/* Power BI measures checked against SQL:
+Total Revenue: R$13.49M 
+Total Orders: 98,207 
+On-Time Delivery Rate: 93.23% (from the on_time_rate query under View 2 in this file)
+Average Review Score: 4.09 
+Repeat Customer Rate: 3.12% (from the repeat-purchase rate query in 02_data_cleaning.sql) */
