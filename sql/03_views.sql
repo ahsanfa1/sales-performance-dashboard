@@ -170,3 +170,15 @@ Total Orders: 98,207
 On-Time Delivery Rate: 93.23% (from the on_time_rate query under View 2 in this file)
 Average Review Score: 4.09 
 Repeat Customer Rate: 3.12% (from the repeat-purchase rate query in 02_data_cleaning.sql) */
+
+-- Orders per year (to check the Dates table in Power BI)
+SELECT EXTRACT(YEAR FROM order_purchase_timestamp) AS order_year, COUNT(*) AS total_orders
+FROM vw_orders
+WHERE order_status NOT IN ('canceled', 'unavailable')
+GROUP BY order_year
+ORDER BY order_year;
+
+-- Results match the Dates table created in Power BI:
+2016	296
+2017	44379
+2018	53532
