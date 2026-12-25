@@ -117,3 +117,29 @@ SELECT SUM(price) AS total_revenue, SUM(freight_value) AS total_freight
 FROM vw_order_items;
 
 -- Results: Total revenue = 13,591,643.70, Total freight = 2,251,909.54 (includes canceled orders)
+
+-- View 4: One row per reviewed order (multiple reviews are averaged)
+CREATE OR REPLACE VIEW vw_reviews AS
+SELECT
+    order_id,
+    ROUND(AVG(review_score), 2) AS review_score,
+    COUNT(*) AS review_count
+FROM order_reviews
+GROUP BY order_id;
+
+-- View 5: One row per payment (an order can be paid in more than one way)
+CREATE OR REPLACE VIEW vw_payments AS
+SELECT
+    order_id,
+    payment_sequential,
+    payment_type,
+    payment_installments,
+    payment_value
+FROM order_payments;
+
+-- Check: row count of all 5 views
+SELECT 'vw_products' AS view_name, COUNT(*) AS row_count FROM vw_products
+UNION ALL SELECT 'vw_orders', COUNT(*) FROM vw_orders
+UNION ALL SELECT 'vw_order_items', COUNT(*) FROM vw_order_items
+UNION ALL SELECT 'vw_reviews', COUNT(*) FROM vw_reviews
+UNION ALL SELECT 'vw_payments', COUNT(*) FROM vw_payments;
