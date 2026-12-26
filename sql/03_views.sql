@@ -213,3 +213,15 @@ ORDER BY order_month;
 
 /* Checked all statuses: Still low number of orders. E.g. Sep-Oct 2018 has only 20 orders, 
 19 canceled or unavailable. Cause not confirmed. */
+
+-- Top 10 categories by revenue (to check the Total Revenue by Category chart in Power BI)
+SELECT p.category, SUM(i.price) AS revenue
+FROM vw_order_items i
+JOIN vw_orders o ON i.order_id = o.order_id
+JOIN vw_products p ON i.product_id = p.product_id
+WHERE o.order_status NOT IN ('canceled', 'unavailable')
+GROUP BY p.category
+ORDER BY revenue DESC
+LIMIT 10;
+
+-- Results match
