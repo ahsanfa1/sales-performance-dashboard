@@ -182,3 +182,34 @@ ORDER BY order_year;
 2016	296
 2017	44379
 2018	53532
+
+-- Check the edge months in Total Revenue chart in Power BI: how many orders and which days 
+-- does each month cover?
+SELECT TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS order_month,
+       COUNT(*) AS total_orders,
+       MIN(order_purchase_timestamp::date) AS first_day,
+       MAX(order_purchase_timestamp::date) AS last_day
+FROM vw_orders
+WHERE order_status NOT IN ('canceled', 'unavailable')
+GROUP BY order_month
+ORDER BY order_month;
+
+/* Edge months have sparse data. Excluding canceled/unavailable: Sep 2016 has 2 orders,
+Oct 2016 has 293 but only covers one week (Oct 3-10), Nov 2016 has 0, Dec 2016 has 1,
+Sep 2018 has 1. Revenue chart in Power BI shows Jan 2017 - Aug 2018 only. 
+
+Left these months out of the chart because so few orders (or only one week of data) can't be 
+fairly compared with full months and would distort the trend. Cards still include all data. */
+
+-- Edge months, including every order status
+SELECT TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS order_month,
+       COUNT(*) AS all_orders,
+       COUNT(*) FILTER (WHERE order_status IN ('canceled', 'unavailable')) AS not_completed
+FROM vw_orders
+WHERE order_purchase_timestamp < '2017-01-01'
+   OR order_purchase_timestamp >= '2018-09-01'
+GROUP BY order_month
+ORDER BY order_month;
+
+/* Checked all statuses: Still low number of orders. E.g. Sep-Oct 2018 has only 20 orders, 
+19 canceled or unavailable. Cause not confirmed. */
